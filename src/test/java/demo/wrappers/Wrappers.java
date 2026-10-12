@@ -16,4 +16,34 @@ public class Wrappers {
     /*
      * Write your selenium wrappers here
      */
+
+    public static void click(ChromeDriver driver, By locator) {
+        WebDriverWait wait =
+                new WebDriverWait(driver, Duration.ofSeconds(10));
+
+        wait.until(ExpectedConditions.elementToBeClickable(locator))
+            .click();
+    }
+
+    public static void enterText(
+            ChromeDriver driver, By locator, String text) {
+
+        WebDriverWait wait =
+                new WebDriverWait(driver, Duration.ofSeconds(10));
+
+        WebElement element = wait.until(
+                ExpectedConditions.visibilityOfElementLocated(locator));
+
+        element.clear();
+        element.sendKeys(text);
+    }
+
+    public static String getText(ChromeDriver driver, By locator) {
+        WebDriverWait wait =
+                new WebDriverWait(driver, Duration.ofSeconds(10));
+
+        return wait.until(
+                ExpectedConditions.visibilityOfElementLocated(locator))
+                .getText();
+    }
 }
