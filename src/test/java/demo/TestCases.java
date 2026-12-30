@@ -98,6 +98,7 @@ Thread.sleep(2000);
 wait.until(ExpectedConditions.attributeToBe(
     By.xpath("//div[@jsname='LgbsSe']//div[@data-value='Mr']"),
     "aria-selected", "true"));
+    System.out.println("Dropdown selected: Mr");
        
     
     // Enter date from seven days ago
@@ -115,9 +116,11 @@ wait.until(ExpectedConditions.attributeToBe(
         Assert.assertEquals(
                 dateInputBox.getAttribute("value"),
                 date.toString());
+                System.out.println("Date entered: " + dateInputBox.getDomProperty("value"));
 
         By hourElement = By.xpath("//input[@aria-label='Hour']");
         By minElement = By.xpath("//input[@aria-label='Minute']");
+        System.out.println("Date entered: " + dateInputBox.getDomProperty("value"));
 
         Wrappers.enterText(driver, hourElement, "07");
         Wrappers.enterText(driver, minElement, "30");
@@ -137,6 +140,7 @@ wait.until(ExpectedConditions.attributeToBe(
             By.cssSelector("div.vHW8K")));
 
     Reporter.log(successMsgElement.getText(), true);
+    System.out.println(successMsgElement.getText());
 
 } catch (TimeoutException e) {
 
