@@ -1,35 +1,49 @@
 package demo;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeDriverService;
 import org.openqa.selenium.chrome.ChromeOptions;
+import org.openqa.selenium.interactions.Actions;
 import org.openqa.selenium.logging.LogType;
 import org.openqa.selenium.logging.LoggingPreferences;
 import org.testng.annotations.AfterTest;
 import org.testng.annotations.BeforeTest;
 import org.testng.annotations.Test;
-
+import java.time.Duration;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.support.ui.WebDriverWait;
+import org.openqa.selenium.support.ui.ExpectedConditions;
 import java.util.List;
 import java.util.logging.Level;
 // import io.github.bonigarcia.wdm.WebDriverManager;
 import demo.wrappers.Wrappers;
+import org.testng.Assert;
+import org.testng.Reporter;
+import org.openqa.selenium.TimeoutException;
+import org.testng.Reporter;
 
 public class TestCases {
     ChromeDriver driver;
 
     /*
-     * TODO: Write your tests here with testng @Test annotation. 
-     * Follow `testCase01` `testCase02`... format or what is provided in instructions
-   
-
-    /*
+     * TODO: Write your tests here with testng @Test annotation.
+     * Follow `testCase01` `testCase02`... format or what is provided in
+     * instructions
+     * 
+     * /*
      * TODO: Write your tests here with testng @Test annotation.
      * Follow testCase01 testCase02... format or what is provided in instructions
-         
-    /*
-     * Do not change the provided methods unless necessary, they will help in automation and assessment
+     * 
+     * /*
+     * Do not change the provided methods unless necessary, they will help in
+     * automation and assessment
      */
 
     @Test
@@ -43,11 +57,9 @@ public class TestCases {
         Wrappers.enterText(driver, nameInputBox, "Crio Learner");
 
         // Enter practicing automation text
-        By practicingAutomationTextArea =
-                By.xpath("//textarea[contains(@class,'tL9Q4c')]");
+        By practicingAutomationTextArea = By.xpath("//textarea[contains(@class,'tL9Q4c')]");
 
-        String practicingAutomationText =
-                "I want to be the best QA Engineer!";
+        String practicingAutomationText = "I want to be the best QA Engineer!";
 
         String epochTimeString = Wrappers.getEpochTimeAsString();
 
@@ -66,29 +78,44 @@ public class TestCases {
         Wrappers.checkBox(driver, "Selenium");
         Wrappers.checkBox(driver, "TestNG");
 
-        // Open dropdown
-        WebElement dropDoWebElement = driver.findElement(
-                By.xpath("//span[normalize-space()='Choose']"));
+        // // Open dropdown
+WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
 
-        Thread.sleep(3000);
-        Wrappers.clickOnElement(driver, dropDoWebElement);
+WebElement dropdown = wait.until(
+    ExpectedConditions.elementToBeClickable(
+        By.xpath("//div[@jsname='LgbsSe']//span[normalize-space()='Choose']")));
 
-        // Select dropdown option
-        List<WebElement> dropDownList = driver.findElements(
-                By.xpath("//*[@role='option']"));
+dropdown.click();
 
-        Wrappers.dropDownClickByLoop(dropDownList, "Mr");
+Thread.sleep(2000);
+WebElement mrOption = wait.until(
+    ExpectedConditions.elementToBeClickable(
+        By.xpath("(//span[@class='vRMGwf oJeWuf' and normalize-space()='Mr'])[last()]")));
 
-        // Enter date from seven days ago
-        By dateInputBox =
-                By.xpath("//div[contains(@class,'A6uyJd')]//input");
+mrOption.click();
+Thread.sleep(2000);
 
-        String sevenDaysAgoDate = Wrappers.getdateSevenDaysAgo(7);
+wait.until(ExpectedConditions.attributeToBe(
+    By.xpath("//div[@jsname='LgbsSe']//div[@data-value='Mr']"),
+    "aria-selected", "true"));
+       
+    
+    // Enter date from seven days ago
+        LocalDate date = LocalDate.now().minusDays(7);
 
-        Thread.sleep(3000);
-        Wrappers.enterText(driver, dateInputBox, sevenDaysAgoDate);
+        String sevenDaysAgoDate = date.format(
+                DateTimeFormatter.ofPattern("MMddyyyy"));
 
-        // Enter time
+        WebElement dateInputBox = driver.findElement(
+                By.xpath("//input[@type='date']"));
+
+        dateInputBox.sendKeys(sevenDaysAgoDate);
+        dateInputBox.sendKeys(Keys.TAB);
+
+        Assert.assertEquals(
+                dateInputBox.getAttribute("value"),
+                date.toString());
+
         By hourElement = By.xpath("//input[@aria-label='Hour']");
         By minElement = By.xpath("//input[@aria-label='Minute']");
 
@@ -101,17 +128,26 @@ public class TestCases {
 
         Wrappers.clickOnElement(driver, submitBtn);
 
-        // Verify success message
         Thread.sleep(3000);
 
-        WebElement successMsgElement = driver.findElement(
-                By.xpath("//div[contains(@class,'vHW')]"));
+      try {
 
-        System.out.println(successMsgElement.getText());
-    }
+    WebElement successMsgElement = wait.until(
+        ExpectedConditions.visibilityOfElementLocated(
+            By.cssSelector("div.vHW8K")));
+
+    Reporter.log(successMsgElement.getText(), true);
+
+} catch (TimeoutException e) {
+
+    Reporter.log(driver.findElement(By.tagName("body")).getText(), true);
+
+    throw new RuntimeException("Confirmation message not found", e);
+}
+}
+
     @BeforeTest
-    public void startBrowser()
-    {
+    public void startBrowser() {
         System.setProperty("java.util.logging.config.file", "logging.properties");
 
         // NOT NEEDED FOR SELENIUM MANAGER
@@ -125,7 +161,7 @@ public class TestCases {
         options.setCapability("goog:loggingPrefs", logs);
         options.addArguments("--remote-allow-origins=*");
 
-        System.setProperty(ChromeDriverService.CHROME_DRIVER_LOG_PROPERTY, "build/chromedriver.log"); 
+        System.setProperty(ChromeDriverService.CHROME_DRIVER_LOG_PROPERTY, "build/chromedriver.log");
 
         driver = new ChromeDriver(options);
 
@@ -133,11 +169,9 @@ public class TestCases {
     }
 
     @AfterTest
-    public void endTest()
-    {
+    public void endTest() {
         driver.close();
         driver.quit();
 
     }
 }
-    
